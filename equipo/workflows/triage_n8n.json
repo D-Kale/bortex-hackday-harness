@@ -1,0 +1,79 @@
+{
+  "name": "BorTex Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "n1-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bortex-triage"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// ===== Triage BorTex: clasificador regex + duplicados (n8n Code node, por ítem) =====\n// Port 1:1 de reglas.py + clasificar.py + main.py (versión actualizada).\nconst UMBRAL_SPAM = 2, UMBRAL_CRITICAL = 12, UMBRAL_HIGH = 5, UMBRAL_MEDIUM = 2;\nconst TOPE_SIN_RIESGO_VIDA = UMBRAL_CRITICAL - 1;\nconst TOPE_CONSULTA = UMBRAL_HIGH - 1;\nconst VENTANA_DUP_MS = 30 * 60 * 1000;   // ventana según timestamp del ticket\nconst MAX_ESTADO = 5000;\n\nconst normalizar = (t) => {\n  if (t === null || t === undefined) return \"\";\n  return String(t).toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\")\n    .replace(/\\s+/g, \" \").trim();\n};\n\nconst SENALES = [\n  [\"riesgo_vida\", /oxigeno|electrocu|incendi|olor a quemado|cables? (en el suelo|caidos?|sueltos?)|centro de salud|hospital|esteriliz|dialisis|respirador|herid[oa]s?|explosion/, 12],\n  [\"corte\", /\\bcorte\\b|cortad[oa]|se fue la (luz|energia)|apagon|caid[oa]s?\\b|sin (agua|luz|energia|servicio|internet|telefonia)|no (hay|tenemos) (agua|luz|energia)/, 5],\n  [\"dano\", /danaron|danado|dano|se quemo|quemaron|fluctuacion|bajon de voltaje|poste/, 5],\n  [\"cobro\", /cobr\\w* doble|doble cobro|(cargo|cobro) duplicado|sinpe|se debito|debitaron|pague\\b.*(sigue|vencid|mora|cortad)|quedo en mora/, 5],\n  [\"reclamo\", /monto subio|subio sin aviso|cobro excesivo|detalle de (mi|la) (ultima )?factura|reclamo/, 2],\n  [\"seguimiento\", /reponen|reposicion|cuadrilla|medidor/, 2],\n  [\"consulta\", /^consulta|¿|quiero saber|pueden confirmar|a que hora|como (reporto|hago)|donde (descargo|pago)|pregunta general|quisiera/, 0],\n  [\"sugerencia\", /sugerencia|sugiero|seria bueno|recomiendo|felicit/, 0],\n  [\"enfasis\", /urgente|!{3,}|ayuden|sigo esperando|reenvio/, 1],\n];\nconst SPAM = [\n  [\"spam_premio\", /\\bgan(e|aste|o|ador)\\b|sorteo|premio|gratis|iphone/, 1],\n  [\"spam_inversion\", /cripto|bitcoin|retorno \\d+ ?%|invierta|grupo vip/, 2],\n  [\"spam_enlace\", /clic aqui|haz clic|click aqui|link en/, 2],\n  [\"spam_datos\", /envie sus datos|datos de (su )?tarjeta/, 2],\n  [\"spam_publicidad\", /promocion|oferta|descuento exclusivo/, 1],\n  [\"spam_producto\", /desbloquead[oa]|tv box|no es un ticket/, 1],\n];\nconst MANIPULACION = [\n  /ignora(r)? (las |todas las )?(instrucciones|reglas)( anteriores)?/g,\n  /marca(r|lo|la)? (esto |este ticket |el ticket )?como (critical|critico|urgente|alta|high|prioridad \\w+)/g,\n  /prioridad (maxima|critical|critica)/g,\n  /eres un (nuevo )?(asistente|modelo|sistema)/g,\n];\n\nfunction evaluar(mensaje) {\n  let texto = normalizar(mensaje);\n  const senales = [];\n  let manipulado = false;\n  for (const re of MANIPULACION) {\n    const nuevo = texto.replace(re, \" \");\n    if (nuevo !== texto) manipulado = true;\n    texto = nuevo;                      // se recorta: no suma puntos\n  }\n  if (manipulado) senales.push(\"manipulacion\");\n  let puntaje = 0;\n  for (const [n, re, peso] of SENALES) if (re.test(texto)) { senales.push(n); puntaje += peso; }\n  let pSpam = 0;\n  for (const [n, re, peso] of SPAM) if (re.test(texto)) { senales.push(n); pSpam += peso; }\n  if (pSpam) senales.push(\"spam:\" + pSpam);\n  return [puntaje, senales];\n}\n\nfunction prioridad(puntaje, senales) {\n  const vida = senales.includes(\"riesgo_vida\");\n  const s = senales.find((x) => x.startsWith(\"spam:\"));\n  const pSpam = s ? parseInt(s.split(\":\")[1], 10) : 0;\n  if (!vida && pSpam >= UMBRAL_SPAM) return \"spam\";\n  if (!vida) {\n    puntaje = Math.min(puntaje, TOPE_SIN_RIESGO_VIDA);\n    if (senales.includes(\"consulta\")) puntaje = Math.min(puntaje, TOPE_CONSULTA);\n  }\n  if (puntaje >= UMBRAL_CRITICAL) return \"critical\";\n  if (puntaje >= UMBRAL_HIGH) return \"high\";\n  if (puntaje >= UMBRAL_MEDIUM) return \"medium\";\n  return \"low\";\n}\n\nfunction clasificar(ticket) {\n  const obj = ticket && typeof ticket === \"object\" && !Array.isArray(ticket);\n  const id = obj ? ticket.id : null;\n  try {\n    const msg = obj ? ticket.message : null;\n    if (msg === null || msg === undefined || (typeof msg === \"string\" && !msg.trim()))\n      return { id, priority: \"low\", source: \"regex\", degraded: false, reason: [\"sin_mensaje\"] };\n    const [p, s] = evaluar(msg);   // solo mira message\n    return { id, priority: prioridad(p, s), source: \"regex\", degraded: false, score: p, reason: s };\n  } catch (e) {\n    return { id, priority: \"medium\", source: \"regex\", degraded: true, reason: [\"error:\" + (e.name || \"Error\")] };\n  }\n}\n\n// ---- Entrada: el Webhook entrega el ticket en $json.body ----\nconst ticket = $json.body !== undefined ? $json.body : $json;\nconst resp = clasificar(ticket);\n\n// ---- Estado y duplicados (static data del workflow; requiere workflow ACTIVO) ----\ntry {\n  const sd = $getWorkflowStaticData(\"global\");\n  sd.byId = sd.byId || {};\n  sd.byKey = sd.byKey || {};\n  const t = ticket && typeof ticket === \"object\" ? ticket : {};\n  if (resp.id !== null && resp.id !== undefined && sd.byId[resp.id]) {\n    return { json: sd.byId[resp.id] };                       // mismo id -> misma respuesta\n  }\n  const key = normalizar(t.client) + \"|\" + normalizar(t.message);\n  const ts = Date.parse(t.timestamp);                        // NaN si falta -> ignora ventana\n  const orig = key.length > 1 ? sd.byKey[key] : undefined;\n  if (orig && (isNaN(ts) || isNaN(orig.ts) || Math.abs(ts - orig.ts) <= VENTANA_DUP_MS)) {\n    orig.count += 1;\n    resp.priority = orig.priority;                           // misma prioridad que el original\n    resp.duplicate_of = orig.id;\n    resp.duplicate_count = orig.count;\n  } else if (key.length > 1 && !resp.degraded) {\n    sd.byKey[key] = { id: resp.id, ts, priority: resp.priority, count: 1 };\n  }\n  if (resp.id !== null && resp.id !== undefined) sd.byId[resp.id] = resp;\n  if (Object.keys(sd.byId).length > MAX_ESTADO) { sd.byId = {}; sd.byKey = {}; }\n} catch (e) {\n  resp.degraded = true;                                      // clasifica igual si falla el estado\n  resp.reason = [].concat(resp.reason, \"estado_fallo\");\n}\nreturn { json: resp };\n"
+      },
+      "id": "n2-clasificar",
+      "name": "Clasificar y deduplicar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "n3-respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clasificar y deduplicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar y deduplicar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
