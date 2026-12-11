@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kevin · Tablero de triage</title>
+  <meta name="description" content="Kevin: solicitudes del día, casos críticos pendientes, otros pendientes y mensajes recibidos, en tu red local.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#0b0914">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/kevin.css">
+  <link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <main id="main" class="dash">
+    <header class="dash__head">
+      <div>
+        <h1>Hoy</h1>
+        <p class="dash__date" data-today>&nbsp;</p>
+      </div>
+      <div class="dash__tools">
+        <p class="dash__status" data-status role="status">Conectando…</p>
+        <button class="btn" type="button" data-refresh>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Actualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpis" aria-label="Resumen del día">
+      <article class="kpi">
+        <p class="label">Solicitudes hoy</p>
+        <p class="kpi__value num" data-k="hoy">–</p>
+        <p class="kpi__ctx" data-k="hoy-ctx">&nbsp;</p>
+      </article>
+      <article class="kpi kpi--crit" data-crit>
+        <p class="label">Críticos pendientes</p>
+        <p class="kpi__value num" data-k="criticos">–</p>
+        <p class="kpi__ctx" data-k="criticos-ctx">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <p class="label">Otros pendientes</p>
+        <p class="kpi__value num" data-k="otros">–</p>
+        <div class="stack" data-k="stack" aria-hidden="true"></div>
+        <ul class="legend" data-k="legend"></ul>
+      </article>
+      <article class="kpi">
+        <p class="label">Para revisar a mano</p>
+        <p class="kpi__value num" data-k="revisar">–</p>
+        <p class="kpi__ctx">El modelo no los pudo clasificar</p>
+      </article>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="row" aria-label="Actividad">
+      <article class="card panel">
+        <header class="panel__head">
+          <h2>Solicitudes por hora</h2>
+          <p class="label">Hora de Managua</p>
+        </header>
+        <div class="hours" data-hours role="img" aria-label="Solicitudes por hora"></div>
+        <details class="chart-table">
+          <summary>Ver tabla</summary>
+          <table>
+            <caption>Solicitudes recibidas hoy por hora</caption>
+            <thead><tr><th scope="col">Hora</th><th scope="col">Solicitudes</th></tr></thead>
+            <tbody data-hours-table></tbody>
+          </table>
+        </details>
+      </article>
+      <article class="card panel">
+        <header class="panel__head">
+          <h2>Carga por empleado</h2>
+          <p class="label">Casos sin cerrar</p>
+        </header>
+        <ul class="load" data-load></ul>
+      </article>
+    </section>
+
+    <!-- Mensajes y notificaciones -->
+    <section class="row row--msgs" aria-label="Mensajes">
+      <article class="card panel panel--msgs">
+        <header class="panel__head panel__head--tools">
+          <div>
+            <h2>Mensajes recibidos</h2>
+            <p class="label" data-count>&nbsp;</p>
+          </div>
+          <label class="search">
+            <span class="sr-only">Buscar por cliente, asunto o correo</span>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="Cliente, asunto o correo…" data-search autocomplete="off">
+          </label>
+        </header>
+        <div class="chips" role="group" aria-label="Filtrar por prioridad" data-filters>
+          <div class="seg">
+          <button type="button" class="chip" aria-pressed="true" data-f="todos">Todos <span data-n="todos"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-f="critico"><i style="--c:var(--p-critico)"></i>Crítico <span data-n="critico"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-f="alto"><i style="--c:var(--p-alto)"></i>Alto <span data-n="alto"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-f="normal"><i style="--c:var(--p-normal)"></i>Normal <span data-n="normal"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-f="bajo"><i style="--c:var(--p-bajo)"></i>Bajo <span data-n="bajo"></span></button>
+          <button type="button" class="chip" aria-pressed="false" data-f="revisar"><i style="--c:var(--p-revisar)"></i>Revisar <span data-n="revisar"></span></button>
+          </div>
+          <label class="chip chip--toggle"><input type="checkbox" data-pending checked> Solo pendientes</label>
+        </div>
+        <ul class="msgs" data-msgs aria-live="polite"></ul>
+        <nav class="pager" data-pager aria-label="Páginas de mensajes" hidden></nav>
+      </article>
+
+      <aside class="card panel panel--notes" aria-label="Notificaciones">
+        <header class="panel__head">
+          <h2>Notificaciones</h2>
+          <p class="label" data-notes-count>&nbsp;</p>
+        </header>
+        <ul class="notes" data-notes></ul>
+      </aside>
+    </section>
+  </main>
+
+  <script src="assets/dashboard.js" defer></script>
+</body>
+</html>

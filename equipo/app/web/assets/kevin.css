@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Kevin: sistema de diseño (ver DESIGN.md)
+   Herramienta de turno: neutros oscuros, una sola familia, el color fuerte solo en
+   los datos y el acento solo en acciones, selección y foco. Sin degradados, brillos,
+   vidrio, píldoras, franjas laterales ni movimiento decorativo.
+   Paleta del evento: fondo #0B0914, acento #A855F7, vivo #22D3EE.
+   Offline: sin fuentes ni librerías externas.
+
+   Tokens en tres capas: primitivos → semánticos → componentes.
+   ========================================================================== */
+
+/* ---------- 1. Primitivos ---------- */
+:root {
+  --night-950: #07060d;
+  --night-900: #0b0914;   /* fondo del evento */
+  --night-850: #110e1d;
+  --night-800: #15121f;
+  --night-700: #1d1a2b;
+  --platinum-50: #f4f2f8;
+  --platinum-300: #d4d0e0;
+  --platinum-500: #aaa5bd;
+  --platinum-700: #736e89;
+  --violet-500: #a855f7;  /* acento del evento */
+  --violet-300: #d8b4fe;
+  --cyan-400: #22d3ee;    /* vivo del evento */
+  --rose-500: #f43f5e;
+  --amber-500: #f59e0b;
+  --blue-400: #60a5fa;
+  --slate-400: #94a3b8;
+  --white-a04: rgba(255, 255, 255, 0.04);
+  --white-a07: rgba(255, 255, 255, 0.07);
+  --white-a09: rgba(255, 255, 255, 0.09);
+  --white-a14: rgba(255, 255, 255, 0.14);
+  --white-a22: rgba(255, 255, 255, 0.22);
+  --white-a30: rgba(255, 255, 255, 0.3);
+
+  --font-system: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-12: 3rem; --space-16: 4rem;
+
+  --radius-pill: 9999px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 12px;
+
+  /* Movimiento (improve-animations / emil-design-eng): curvas fuertes, UI < 300 ms */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-ui: 220ms;
+  --dur-data: 600ms;
+  --dur-reveal: 700ms;
+}
+
+/* ---------- 2. Semánticos ---------- */
+:root {
+  --bg: var(--night-900);
+  --surface: var(--night-800);
+  --surface-sunken: var(--night-850);
+  --text: var(--platinum-50);
+  --text-muted: var(--platinum-500);
+  --text-subtle: var(--platinum-700);
+  --border: var(--white-a09);
+  --border-strong: var(--white-a22);
+  --highlight: inset 0 1px 0 var(--white-a14);
+  --shadow-float: 0 20px 45px -12px rgba(0, 0, 0, 0.75);
+  --accent: var(--violet-500);
+  --accent-soft: color-mix(in srgb, var(--violet-500) 16%, transparent);
+  --on-accent: var(--night-900);   /* 5.3:1 sobre violeta */
+  --live: var(--cyan-400);
+
+  --p-critico: var(--rose-500);
+  --p-alto: var(--amber-500);
+  --p-normal: var(--blue-400);
+  --p-bajo: var(--slate-400);
+  --p-revisar: var(--violet-300);
+
+  /* Gráficos: énfasis para el dato principal, gris para el contexto */
+  --chart-accent: var(--live);
+  --chart-muted: #4a4560;
+  --chart-grid: var(--white-a09);
+}
+
+/* ---------- 3. Componentes ---------- */
+:root {
+  --btn-height: 44px;
+  --card-bg: var(--night-800);
+  --card-radius: var(--radius-lg);
+  --card-pad: var(--space-6);
+  --card-shadow: none;
+  --chip-height: 36px;
+  --wrap: 92rem;
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 400 1rem/1.55 var(--font-system);
+  -webkit-font-smoothing: antialiased; overflow-x: clip; text-wrap: pretty;
+  caret-color: var(--accent); scrollbar-color: var(--white-a14) transparent;
+}
+::selection { background: var(--accent-soft); color: var(--text); }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.skip {
+  position: fixed; top: var(--space-3); left: var(--space-3); z-index: 99;
+  padding: var(--space-3) var(--space-6); border-radius: var(--radius-pill);
+  background: var(--text); color: var(--night-900); font-weight: 700; text-decoration: none;
+}
+.skip:not(:focus) { clip-path: inset(50%); }
+
+/* Títulos: color sólido, peso firme, tracking apenas cerrado */
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: var(--text); text-wrap: balance; }
+
+/* Etiqueta: texto normal, pequeño y apagado. El mono queda para horas, IDs y cifras. */
+.label { font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+
+/* Botones: primario sólido, secundario solo borde */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 36px; padding: 0 0.9rem; border-radius: var(--radius-sm);
+  font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+  background: var(--night-700); color: var(--text); border: 1px solid var(--white-a14);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--glass { background: transparent; border-color: var(--white-a14); }
+.btn svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--white-a07); border-color: var(--border-strong); }
+}
+
+/* Panel: segunda capa neutra sobre el fondo */
+.card {
+  position: relative; padding: var(--card-pad); border-radius: var(--card-radius);
+  background: var(--card-bg); border: 1px solid var(--border);
+}
+
+/* Prioridad: marca cuadrada + nombre, nunca solo color */
+.prio {
+  --c: var(--p-bajo);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font-size: 0.8125rem; font-weight: 600; color: var(--c);
+}
+.prio::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); flex: none; }
+.prio--critico { --c: var(--p-critico); }
+.prio--alto { --c: var(--p-alto); }
+.prio--normal { --c: var(--p-normal); }
+.prio--bajo { --c: var(--p-bajo); }
+.prio--revisar { --c: var(--p-revisar); }
+
+code { font-family: var(--font-mono); font-size: 0.85em; background: var(--white-a07); padding: 1px 6px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
