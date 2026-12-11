@@ -1,0 +1,92 @@
+# Kevin (Reto 01) on top of the harness compose. Run from the repo root:
+#   docker compose -f docker-compose.yml -f equipo/docker-compose.kevin.yml up -d --build
+# The workflows were built on n8n 3.x and the model is qwen3.5 2B, which the
+# harness pins (n8n 1.72.1, ollama 0.5.7, 1.5 GB) cannot run.
+services:
+  triage:
+    environment:
+      - N8N_WEBHOOK=http://n8n:5678/webhook/triage
+    depends_on: [n8n]
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    mem_limit: 3g
+    memswap_limit: 3g
+    cpus: 2.0
+
+  ollama-init:
+    image: ollama/ollama:0.40.21
+    profiles: ["ollama"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - ./equipo/app/ollama/Modelfile:/Modelfile:ro
+    entrypoint: ["sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 1; done; ollama list | grep -q kevin-qwen || (ollama pull qwen3.5:2b-q4_K_M && ollama create kevin-qwen -f /Modelfile)"]
+    depends_on: [ollama]
+    restart: "no"
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["n8n"]
+    environment:
+      - POSTGRES_DB=kevin
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-kevin}
+      - TZ=America/Managua
+    volumes:
+      - kevin_pg:/var/lib/postgresql/data
+      - ./equipo/app/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "kevin"]
+      interval: 3s
+      retries: 20
+    mem_limit: 256m
+    restart: unless-stopped
+
+  n8n-init:
+    image: n8nio/n8n:3.5.6
+    profiles: ["n8n"]
+    user: node
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-kevin}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./equipo/workflows:/workflows:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        printf '[{"id":"l0eNdBlHhUVcRFl3","name":"Postgres account","type":"postgres","data":{"host":"postgres","port":5432,"database":"kevin","user":"postgres","password":"%s","ssl":"disable"}},{"id":"Gj8EV1dp50qvDIB4","name":"Ollama account","type":"ollamaApi","data":{"baseUrl":"http://ollama:11434"}}]' "$$POSTGRES_PASSWORD" > /tmp/creds.json
+        n8n import:credentials --input=/tmp/creds.json && rm /tmp/creds.json
+        n8n import:workflow --separate --input=/workflows
+        n8n publish:workflow --id=kevinErrores0001
+        n8n publish:workflow --id=dSOKuX5JBXjU0N2W
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  n8n:
+    image: n8nio/n8n:3.5.6
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=512
+    mem_limit: 1g
+    memswap_limit: 1g
+    depends_on:
+      n8n-init: {condition: service_completed_successfully}
+
+  kevin-web:
+    build: ./equipo/app/web
+    profiles: ["n8n"]
+    ports:
+      - "8000:8000"
+    environment:
+      - PGHOST=postgres
+      - PGPORT=5432
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-kevin}
+      - TZ=America/Managua
+    depends_on:
+      postgres: {condition: service_healthy}
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  kevin_pg:
