@@ -1,0 +1,10 @@
+# NAVAN — Dependencias principales (instalar PyTorch CUDA por separado si aplica)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=13.0
+ultralytics>=8.3.0
+opencv-python-headless>=4.10.0
+pillow>=10.4.0
+qrcode[pil]>=7.4.2
+numpy>=1.26.0
+pydantic>=2.9.0

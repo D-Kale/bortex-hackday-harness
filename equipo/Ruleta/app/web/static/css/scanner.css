@@ -1,0 +1,428 @@
+/* REBORN — Interfaz Móvil Escáner (Bosque Profundo + Crema Brote + Lima Renacer) */
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--reborn-forest-dark);
+  color: var(--reborn-paper);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.scanner-shell {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--reborn-forest-dark);
+}
+
+/* Header móvil */
+.cam-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(18, 49, 29, 0.94) 0%, rgba(18, 49, 29, 0) 100%);
+}
+
+.cam-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cam-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.5px solid rgba(169, 243, 43, 0.5);
+  background: var(--reborn-forest);
+  flex-shrink: 0;
+}
+
+.cam-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cam-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--reborn-cream);
+}
+
+.cam-title em {
+  font-style: normal;
+  color: var(--reborn-lime);
+}
+
+.cam-sub {
+  font-size: 10.5px;
+  color: rgba(234, 244, 211, 0.8);
+  font-weight: 500;
+}
+
+.conn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(18, 49, 29, 0.88);
+  border: 1px solid rgba(234, 244, 211, 0.24);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--reborn-paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.conn-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.conn-dot.ok {
+  background: var(--reborn-lime);
+  box-shadow: 0 0 8px var(--reborn-lime);
+}
+
+.conn-dot.err {
+  background: #ef4444;
+}
+
+/* Viewport de cámara */
+.viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+#video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Flash perimetral al clasificar */
+.flash-border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  border: 6px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flash-border.active {
+  border-color: var(--flash-color, var(--reborn-lime));
+  box-shadow: inset 0 0 38px var(--flash-color, var(--reborn-lime));
+}
+
+/* Anillo de progreso modo automático */
+.reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: 74px;
+  height: 74px;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0.78;
+}
+
+.reticle svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.reticle circle.track {
+  fill: none;
+  stroke: rgba(234, 244, 211, 0.22);
+  stroke-width: 4;
+}
+
+.reticle circle.progress {
+  fill: none;
+  stroke: var(--reborn-lime);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 201;
+  stroke-dashoffset: 201;
+  transition: stroke-dashoffset 0.14s linear, stroke 0.2s ease;
+}
+
+/* Banner de resultado confirmado */
+.result-toast {
+  position: absolute;
+  top: 68px;
+  left: 14px;
+  right: 14px;
+  z-index: 25;
+  background: rgba(18, 49, 29, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid var(--toast-color, var(--reborn-lime));
+  border-radius: 14px;
+  padding: 11px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transform: translateY(-140%);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease;
+}
+
+.result-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toast-bin {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--toast-color, var(--reborn-lime));
+}
+
+.toast-item {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--reborn-paper);
+  margin-top: 2px;
+}
+
+.toast-tip {
+  font-size: 11px;
+  color: var(--reborn-cream);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+/* Pantalla de inicio de cámara */
+.start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 50% 30%, #245c38 0%, var(--reborn-forest) 55%, var(--reborn-forest-dark) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  gap: 14px;
+}
+
+.start-overlay.hidden {
+  display: none;
+}
+
+.start-logo-wrap {
+  width: 112px;
+  height: 112px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid rgba(169, 243, 43, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.start-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.start-tagline {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--reborn-cream);
+  line-height: 1.15;
+  max-width: 300px;
+}
+
+.start-tagline span {
+  color: var(--reborn-lime);
+}
+
+.start-btn {
+  margin-top: 8px;
+  width: min(300px, 85vw);
+  padding: 16px 20px;
+  border: none;
+  border-radius: 14px;
+  background: var(--reborn-lime);
+  color: var(--reborn-forest);
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font-display);
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(169, 243, 43, 0.32);
+}
+
+.error-box {
+  color: #fecaca;
+  font-size: 12px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.36);
+  padding: 10px 12px;
+  border-radius: 10px;
+  max-width: 340px;
+  display: none;
+}
+
+.error-box.show {
+  display: block;
+}
+
+/* Dock inferior */
+.cam-dock {
+  z-index: 20;
+  background: var(--reborn-forest);
+  border-top: 2px solid rgba(169, 243, 43, 0.35);
+  padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.live-detection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(12, 34, 20, 0.6);
+  border: 1px solid rgba(234, 244, 211, 0.18);
+}
+
+.live-det-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.live-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(234, 244, 211, 0.4);
+  flex-shrink: 0;
+}
+
+.live-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--reborn-paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-bin {
+  font-size: 11px;
+  color: var(--reborn-cream);
+}
+
+.live-conf {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--reborn-lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls-row {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(12, 34, 20, 0.72);
+  border: 1px solid rgba(234, 244, 211, 0.2);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--reborn-cream);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 10px 6px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--reborn-cream);
+  color: var(--reborn-forest);
+}
+
+.capture-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  font-family: var(--font-display);
+  background: rgba(12, 34, 20, 0.7);
+  color: rgba(234, 244, 211, 0.7);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.capture-btn.ready {
+  background: var(--active-bin-color, var(--reborn-lime));
+  color: var(--reborn-forest-dark);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--active-bin-color, var(--reborn-lime)) 45%, transparent);
+}
+
+.capture-btn:active {
+  transform: scale(0.97);
+}
