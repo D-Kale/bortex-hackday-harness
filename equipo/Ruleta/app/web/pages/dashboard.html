@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REBORN — Banda Clasificadora 3D & Visión Artificial</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=7" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=7" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="/static/img/reborn-icon.png" alt="Logo REBORN" />
+      </div>
+      <div class="brand-title">
+        <h1>RE<em>BORN</em></h1>
+        <span>ESCANEA, CLASIFICA Y TRANSFORMA · BANDA 3D IA</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions" role="toolbar" aria-label="Acciones rápidas">
+      <button class="btn btn-pill" id="btn-sound" title="Activar o silenciar efectos de sonido" aria-pressed="false">
+        <span class="btn-icon" id="sound-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </span>
+        <span class="btn-label" id="sound-label">Sonido: OFF</span>
+      </button>
+
+      <button class="btn btn-pill btn-primary" id="btn-qr-modal" title="Mostrar código QR en pantalla grande">
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v3h-1"></path><path d="M14 20h7"></path></svg>
+        </span>
+        <span class="btn-label">QR Grande</span>
+      </button>
+
+      <button class="btn btn-pill" id="btn-empty-all" title="Vaciar los 4 contenedores">
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        </span>
+        <span class="btn-label">Vaciar Botes</span>
+      </button>
+
+      <button class="btn btn-pill danger" id="btn-reset" title="Reiniciar métricas e historial de la sesión">
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        </span>
+        <span class="btn-label">Reiniciar</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Columna Izquierda: Escena 3D + Captura Real + 4 Contenedores -->
+    <section class="stage-panel">
+      <div id="scene-container"></div>
+
+      <!-- Visor flotante de la foto real capturada por el teléfono -->
+      <aside class="capture-hud" id="capture-hud">
+        <div class="capture-hud-header">
+          <span class="hud-tag">● CAPTURA EN VIVO</span>
+          <span class="hud-source" id="capture-source">En espera</span>
+        </div>
+        <div class="capture-frame" id="capture-frame">
+          <img id="capture-img" alt="Captura real detectada por IA" />
+          <div class="capture-placeholder">
+            Apunta la cámara a un residuo.<br />
+            REBORN lo clasifica en tiempo real.
+          </div>
+        </div>
+        <div class="capture-meta">
+          <div class="capture-row">
+            <span class="capture-label" id="capture-label">Sin capturas aún</span>
+            <span class="capture-badge" id="capture-badge">ESQUEMA A</span>
+          </div>
+          <div class="conf-bar">
+            <div class="conf-fill" id="capture-conf-fill"></div>
+          </div>
+          <div class="capture-tip" id="capture-tip">
+            Escanea el QR con tu teléfono para iniciar con REBORN. Cada escaneo cuenta.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Controles de cámara 3D + cola -->
+      <div class="stage-controls">
+        <div class="cam-presets">
+          <button class="cam-btn active" data-cam="overview">Vista General</button>
+          <button class="cam-btn" data-cam="diverter">Desviador y Carriles</button>
+          <button class="cam-btn" data-cam="bins">Contenedores</button>
+        </div>
+        <div class="queue-pill" id="queue-count">Cola: libre</div>
+      </div>
+
+      <!-- Barra inferior de los 4 Contenedores (Esquema A) -->
+      <div class="bins-dock" id="bins-dock"></div>
+    </section>
+
+    <!-- Columna Derecha: QR + Panel de Sostenibilidad + Historial -->
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Conexión Móvil · REBORN</span>
+          <span class="hud-source" id="tunnel-badge">Conectando túnel...</span>
+        </div>
+        <div class="qr-grid">
+          <div class="qr-box" id="qr-trigger" title="Haz clic para ampliar el QR">
+            <img id="qr-img" src="/api/qr" alt="Código QR REBORN" />
+          </div>
+          <div class="qr-info">
+            <div class="qr-headline">Escanea, clasifica y transforma</div>
+            <div class="qr-url" id="qr-url-text">Preparando enlace HTTPS...</div>
+            <div class="hud-source">Cámaras conectadas: <strong id="phones-count">0 / 6 activas</strong></div>
+            <div class="phones-list" id="phones-list">
+              <span class="phone-chip empty">Escanea el QR para conectar</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Impacto Sostenible</span>
+          <span class="hud-source" id="kpi-weight">0.00 kg desv.</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">CO₂ Evitado</div>
+            <div class="kpi-value eco" id="kpi-co2">0.00 kg</div>
+            <div class="kpi-sub">Emisiones prevenidas</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Agua Ahorrada</div>
+            <div class="kpi-value water" id="kpi-water">0 L</div>
+            <div class="kpi-sub">Producción virgen evitada</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Energía Ahorrada</div>
+            <div class="kpi-value energy" id="kpi-charges">0</div>
+            <div class="kpi-sub">Cargas de celular equiv.</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Recuperación</div>
+            <div class="kpi-value" id="kpi-recovery">100%</div>
+            <div class="kpi-sub"><span id="kpi-total">0</span> residuos procesados</div>
+          </div>
+        </div>
+        <div class="distribution-bar" id="dist-bar"></div>
+      </section>
+
+      <section class="card history-card">
+        <div class="card-header">
+          <span class="card-title">Historial de Clasificación</span>
+          <span class="shortcut-hint">Demo rápida: teclas 1–4</span>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty">Aún no hay residuos clasificados.</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Modal QR Grande para proyector / jueces -->
+  <div class="modal-backdrop" id="qr-modal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;">
+        <img src="/static/img/reborn-icon.png" alt="REBORN" style="width:42px;height:42px;border-radius:10px;border:1.5px solid rgba(169,243,43,0.5);" />
+        <h2 style="font-size: 22px; letter-spacing: 0.06em; color: #EAF4D3;">CONECTAR A <span style="color:#A9F32B;">REBORN</span></h2>
+      </div>
+      <p style="font-size: 13px; color: #EAF4D3; opacity: 0.88; margin-top: 4px;">
+        Escanea con tu teléfono — hasta 6 cámaras en simultáneo.
+      </p>
+      <div class="modal-qr">
+        <img id="modal-qr-img" src="/api/qr" alt="QR Ampliado REBORN" />
+      </div>
+      <div class="qr-url" id="modal-url-text" style="margin-bottom: 14px;">...</div>
+      <button class="btn active" id="btn-close-modal" style="width: 100%; justify-content: center; padding: 10px;">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Ficha Educativa de Contenedor -->
+  <div class="modal-backdrop" id="bin-modal">
+    <div class="bin-sheet-card" id="bin-sheet-card">
+      <div class="bin-sheet-tabs" id="bin-sheet-tabs"></div>
+
+      <div class="bin-sheet-header">
+        <div class="bin-sheet-title-wrap">
+          <span class="bin-sheet-lane" id="bin-sheet-lane">CARRIL C1</span>
+          <h2 class="bin-sheet-title" id="bin-sheet-title">Orgánico</h2>
+        </div>
+        <div class="bin-sheet-header-right">
+          <span class="bin-sheet-fill" id="bin-sheet-fill">0/10 · 0%</span>
+          <button class="bin-sheet-close" id="btn-close-bin-modal" title="Cerrar ficha">✕</button>
+        </div>
+      </div>
+
+      <p class="bin-sheet-tooltip" id="bin-sheet-tooltip"></p>
+
+      <div class="bin-sheet-grid">
+        <div class="bin-info-box yes">
+          <div class="bin-info-heading">✅ Qué sí va</div>
+          <p id="bin-sheet-yes"></p>
+        </div>
+        <div class="bin-info-box no">
+          <div class="bin-info-heading">⛔ Qué no va</div>
+          <p id="bin-sheet-no"></p>
+        </div>
+        <div class="bin-info-box prep">
+          <div class="bin-info-heading">🛠️ Cómo prepararlo</div>
+          <p id="bin-sheet-prep"></p>
+        </div>
+        <div class="bin-info-box impact">
+          <div class="bin-info-heading">🌱 Dato de impacto</div>
+          <p id="bin-sheet-impact"></p>
+        </div>
+      </div>
+
+      <div class="bin-sheet-footer">
+        <div class="bin-transform">
+          <span class="bin-transform-label">♻️ Al 100 % se transforma en:</span>
+          <strong id="bin-sheet-transform"></strong>
+        </div>
+        <button class="btn active" id="btn-ok-bin-modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/dashboard/app.js?v=7"></script>
+</body>
+</html>

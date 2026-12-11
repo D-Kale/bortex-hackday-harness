@@ -1,0 +1,72 @@
+/* REBORN — Sistema de Color y Tipografía Oficial */
+:root {
+  /* Paleta oficial REBORN */
+  --reborn-forest: #1b472b;       /* Bosque Profundo — Color principal */
+  --reborn-forest-deep: #12311d;  /* Bosque Profundo oscuro (3D / overlays) */
+  --reborn-forest-dark: #0c2214;  /* Profundidad máxima */
+  --reborn-cream: #eaf4d3;        /* Crema Brote — Color secundario */
+  --reborn-lime: #a9f32b;         /* Lima Renacer — Acento */
+  --reborn-paper: #f7f8f3;        /* Papel Cálido — Neutro */
+
+  /* Superficies y texto (modo editorial cálido + escenario 3D Bosque Profundo) */
+  --bg-base: #f7f8f3;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-soft: #eaf4d3;
+  --bg-stage: #12311d;
+  --bg-hud: rgba(18, 49, 29, 0.9);
+
+  --border-subtle: rgba(27, 71, 43, 0.14);
+  --border-bright: rgba(27, 71, 43, 0.28);
+  --border-on-dark: rgba(234, 244, 211, 0.2);
+
+  --text-primary: #1b472b;
+  --text-secondary: #3f634b;
+  --text-muted: #65806d;
+  --text-on-dark: #f7f8f3;
+  --text-on-dark-soft: #eaf4d3;
+
+  --brand-accent: #a9f32b;
+  --brand-glow: rgba(169, 243, 43, 0.32);
+
+  /* Esquema A — 4 Contenedores */
+  --bin-organico: #22c55e;
+  --bin-plastico: #eab308;
+  --bin-papel: #3b82f6;
+  --bin-vidrio: #94a3b8;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Tipografías oficiales REBORN */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Plus Jakarta Sans', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-card: 0 10px 28px rgba(27, 71, 43, 0.08);
+  --shadow-dark: 0 14px 36px rgba(10, 28, 16, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>REBORN — Escáner Móvil</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=4" />
+  <link rel="stylesheet" href="/static/css/scanner.css?v=4" />
+</head>
+<body>
+  <div class="scanner-shell">
+    <header class="cam-header">
+      <div class="cam-brand">
+        <div class="cam-logo">
+          <img src="/static/img/reborn-icon.png" alt="Logo REBORN" />
+        </div>
+        <div>
+          <div class="cam-title">RE<em>BORN</em></div>
+          <div class="cam-sub" id="cam-sub">Escáner de Residuos IA</div>
+        </div>
+      </div>
+      <div class="conn-badge">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">Listo</span>
+      </div>
+    </header>
+
+    <div class="result-toast" id="result-toast">
+      <div class="toast-top">
+        <span class="toast-bin" id="toast-bin">✓ PLÁSTICO</span>
+        <span class="live-conf" id="toast-conf">95%</span>
+      </div>
+      <div class="toast-item" id="toast-item">Botella de plástico → Enviado a banda REBORN</div>
+      <div class="toast-tip" id="toast-tip"></div>
+    </div>
+
+    <div class="viewport">
+      <video id="video" playsinline autoplay muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="flash-border" id="flash-border"></div>
+
+      <div class="reticle" id="reticle">
+        <svg viewBox="0 0 72 72">
+          <circle class="track" cx="36" cy="36" r="32"></circle>
+          <circle class="progress" id="reticle-progress" cx="36" cy="36" r="32"></circle>
+        </svg>
+      </div>
+
+      <div class="start-overlay" id="start-overlay">
+        <div class="start-logo-wrap">
+          <img src="/static/img/reborn-icon.png" alt="REBORN" />
+        </div>
+        <h1 class="start-tagline">Cada residuo tiene una <span>nueva oportunidad</span></h1>
+        <p style="font-size: 13px; color: #EAF4D3; opacity: 0.88; max-width: 300px; line-height: 1.5;">
+          Apunta la cámara a un residuo y <strong>REBORN</strong> te indica el contenedor correcto en segundos. Cada escaneo cuenta.
+        </p>
+        <button class="start-btn" id="btn-start">📷 Activar Cámara</button>
+        <div class="error-box" id="error-box"></div>
+      </div>
+    </div>
+
+    <footer class="cam-dock">
+      <div class="live-detection">
+        <div class="live-det-main">
+          <span class="live-dot" id="live-dot"></span>
+          <div style="min-width: 0;">
+            <div class="live-name" id="live-name">Apunta a un residuo...</div>
+            <div class="live-bin" id="live-bin">Esquema A · 4 Contenedores</div>
+          </div>
+        </div>
+        <span class="live-conf" id="live-conf">--</span>
+      </div>
+
+      <div class="controls-row">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="mode-manual">Manual</button>
+          <button class="mode-btn" id="mode-auto">Auto</button>
+        </div>
+        <button class="capture-btn" id="btn-capture">Sin residuo detectado</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/static/js/scanner/app.js?v=4"></script>
+</body>
+</html>
