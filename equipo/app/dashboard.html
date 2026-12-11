@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirk · Triage Reto 01</title>
+<style>
+  :root {
+    --bg: #0B0914; --surface: #12101C; --border: #2A2438; --text: #F5F3FF; --muted: #A39CB8;
+    --purple: #A855F7; --cyan: #22D3EE; --danger: #FB7185; --warn: #FBBF24;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+  .mono { font-family: ui-monospace, monospace; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .estado { margin-left: auto; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 13px; border: 1px solid; }
+  .estado.live { color: var(--cyan); border-color: var(--cyan); }
+  .estado.deg { color: var(--warn); border-color: var(--warn); }
+  main { padding: 20px 24px; display: grid; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }
+  .num { font-size: 36px; font-weight: 700; }
+  .aviso { display: none; background: var(--surface); border: 1px solid var(--warn); color: var(--warn); border-radius: 6px; padding: 12px 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; font-weight: 500; }
+  td { font-size: 14px; }
+  .tag { display: inline-block; min-width: 52px; text-align: center; padding: 2px 6px; border-radius: 4px; font: 700 12px ui-monospace, monospace; border: 1px solid; }
+  .critical { color: var(--danger); border-color: var(--danger); }
+  .high { color: var(--purple); border-color: var(--purple); }
+  .medium { color: var(--cyan); border-color: var(--cyan); }
+  .low { color: var(--muted); border-color: var(--border); }
+  .spam { color: var(--muted); border-color: var(--border); text-decoration: line-through; }
+  .dup { color: var(--warn); border-color: var(--warn); margin-left: 6px; }
+  .senal { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .barra { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+  .barra span:first-child { width: 52px; }
+  .barra i { display: block; height: 10px; background: var(--purple); border-radius: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kirk · Triage offline <span class="muted mono">regex + SQLite · :8080</span></h1>
+  <span id="estado" class="estado live">LIVE</span>
+</header>
+<main>
+  <div id="aviso" class="aviso" role="alert"></div>
+
+  <section class="kpis" aria-label="Indicadores">
+    <div class="panel"><h2>Incidentes en cola</h2><div class="num mono" id="k-cola">–</div><div class="muted">originales, sin duplicados</div></div>
+    <div class="panel"><h2>CRIT · riesgo de vida</h2><div class="num mono" id="k-crit">–</div><div class="muted">solo la señal <span class="mono">riesgo_vida</span> llega aquí</div></div>
+    <div class="panel"><h2>Duplicados colapsados</h2><div class="num mono" id="k-dup">–</div><div class="muted" id="k-dup-sub">de – tickets recibidos</div></div>
+    <div class="panel"><h2>p95 bench 200</h2><div class="num mono">10.6 ms</div><div class="muted">bortex-bench · 0 errores · accuracy 1.0 · control 60%</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>Cola priorizada</h2>
+      <table>
+        <thead><tr><th>Prioridad</th><th>ID</th><th>Cliente</th><th>Señales (por qué)</th></tr></thead>
+        <tbody id="cola"><tr><td colspan="4" class="muted">Sin tickets. Corran: python3 cli-tools/bortex-bench.py --dataset datasets/tickets_200_stress.json</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Mezcla de prioridades</h2>
+      <div id="mezcla"></div>
+      <h2 style="margin-top:20px">Fallback</h2>
+      <p class="muted">Si SQLite falla, se sigue clasificando con regex y la respuesta sale con <span class="mono">degraded=true</span>. Esta página lo muestra como <b>DEGRADED</b>.</p>
+    </div>
+  </section>
+</main>
+<script>
+const ETIQ = { critical: "CRIT", high: "HIGH", medium: "MED", low: "LOW", spam: "SPAM" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function pintar(d) {
+  const deg = d.degraded || d.degradados > 0;
+  const estado = document.getElementById("estado");
+  estado.textContent = deg ? "DEGRADED" : "LIVE";
+  estado.className = "estado " + (deg ? "deg" : "live");
+  const aviso = document.getElementById("aviso");
+  aviso.style.display = deg ? "block" : "none";
+  aviso.textContent = d.degraded
+    ? `Estado no disponible (${d.error}). Se sigue clasificando con regex; sin deduplicación ni idempotencia.`
+    : `${d.degradados} respuesta(s) degradadas guardadas.`;
+  if (d.degraded) return;
+
+  const m = d.mezcla || {};
+  const originales = Object.values(m).reduce((a, b) => a + b, 0);
+  document.getElementById("k-cola").textContent = originales;
+  document.getElementById("k-crit").textContent = m.critical || 0;
+  document.getElementById("k-dup").textContent = d.duplicados;
+  document.getElementById("k-dup-sub").textContent = `de ${d.tickets} tickets recibidos`;
+
+  const max = Math.max(1, ...Object.values(m));
+  document.getElementById("mezcla").innerHTML = Object.entries(ETIQ).map(([p, e]) =>
+    `<div class="barra"><span class="tag ${p}">${e}</span><i style="width:${(m[p] || 0) / max * 140}px"></i><span class="mono">${m[p] || 0}</span></div>`
+  ).join("");
+
+  if (!d.cola.length) return;
+  document.getElementById("cola").innerHTML = d.cola.map(t =>
+    `<tr><td><span class="tag ${t.priority}">${ETIQ[t.priority] || esc(t.priority)}</span>` +
+    (t.dups ? `<span class="tag dup">DUP ×${t.dups}</span>` : "") + `</td>` +
+    `<td class="mono">${esc(t.id)}</td><td>${esc(t.cliente)}</td>` +
+    `<td class="senal mono">${t.reason.map(esc).join(" · ")}</td></tr>`
+  ).join("");
+}
+
+async function refrescar() {
+  try {
+    const r = await fetch("/api/cola");
+    pintar(await r.json());
+  } catch (e) {
+    pintar({ degraded: true, error: "servicio no responde", cola: [] });
+  }
+}
+refrescar();
+setInterval(refrescar, 3000);
+</script>
+</body>
+</html>

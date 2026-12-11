@@ -1,0 +1,108 @@
+
+[
+  {
+    "id": "C-001",
+    "timestamp": "2026-12-11T12:00:00-06:00",
+    "client": "Hospital Santa María — Managua",
+    "message": "Se fue la corriente hace rato y tenemos pacientes conectados a equipos, necesitamos que resuelvan esto urgente",
+    "expected_priority": "critical"
+  },
+  {
+    "id": "C-002",
+    "timestamp": "2026-12-11T12:03:00-06:00",
+    "client": "Clínica San Rafael — Matagalpa",
+    "message": "No tenemos energia desde hace mas de una hora y hay pacientes que necesitan oxigeno, por favor manden una cuadrilla lo antes posible",
+    "expected_priority": "critical"
+  },
+  {
+    "id": "C-003",
+    "timestamp": "2026-12-11T12:06:00-06:00",
+    "client": "Supermercado La Economía — León",
+    "message": "Se nos fue la luz y las camaras de refrigeracion dejaron de funcionar, tenemos bastante producto congelado que se puede perder",
+    "expected_priority": "critical"
+  },
+  {
+    "id": "C-004",
+    "timestamp": "2026-12-11T12:09:00-06:00",
+    "client": "Doña Marta — Masaya",
+    "message": "Buenas, fui a pagar el recibo ayer y todavia me aparece como pendiente, ya me preocupa que me vayan a cortar la luz por algo que ya pague",
+    "expected_priority": "high"
+  },
+  {
+    "id": "C-005",
+    "timestamp": "2026-12-11T12:12:00-06:00",
+    "client": "Taller Mecánico El Rápido — Chinandega",
+    "message": "Tenemos sin energia desde temprano en el negocio, ya reportamos y nadie nos da respuesta. Necesitamos saber cuando van a solucionar",
+    "expected_priority": "high"
+  },
+  {
+    "id": "C-006",
+    "timestamp": "2026-12-11T12:15:00-06:00",
+    "client": "Carlos Pérez — Estelí",
+    "message": "Me llego el recibo con un cobro mucho mas alto de lo normal, siempre pago lo mismo y este mes casi se duplico. Necesito que revisen eso",
+    "expected_priority": "high"
+  },
+  {
+    "id": "C-007",
+    "timestamp": "2026-12-11T12:18:00-06:00",
+    "client": "Panadería La Espiga — Jinotega",
+    "message": "La refri del negocio esta conectada pero no enfria bien desde que hubo un bajon de energia, se nos puede arruinar la mercaderia",
+    "expected_priority": "high"
+  },
+  {
+    "id": "C-008",
+    "timestamp": "2026-12-11T12:21:00-06:00",
+    "client": "María López — Managua",
+    "message": "Me suspendieron el servicio aunque tengo los recibos pagados, necesito que me ayuden porque trabajo desde mi casa",
+    "expected_priority": "high"
+  },
+  {
+    "id": "C-009",
+    "timestamp": "2026-12-11T12:24:00-06:00",
+    "client": "José Antonio — Matagalpa",
+    "message": "Quisiera saber si ya tienen fecha para reparar el poste que esta dañado frente a mi casa, lleva varios dias asi",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "C-010",
+    "timestamp": "2026-12-11T12:27:00-06:00",
+    "client": "Rosa Castillo — Granada",
+    "message": "Hola buenas, queria consultar si mañana van a hacer algun corte programado de energia por mi zona para estar preparada",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "C-011",
+    "timestamp": "2026-12-11T12:30:00-06:00",
+    "client": "Pulpería Los Ángeles — Boaco",
+    "message": "Desde ayer las luces de mi casa parpadean a cada rato, no se si sera algun problema del medidor o de los cables",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "C-012",
+    "timestamp": "2026-12-11T12:33:00-06:00",
+    "client": "Pedro Gutiérrez — Rivas",
+    "message": "Buenas tardes, donde puedo consultar el horario de atencion de sus oficinas?",
+    "expected_priority": "low"
+  },
+  {
+    "id": "C-013",
+    "timestamp": "2026-12-11T12:36:00-06:00",
+    "client": "Lucía Hernández — León",
+    "message": "Quisiera saber si puedo solicitar el recibo de energia por correo electronico, gracias",
+    "expected_priority": "low"
+  },
+  {
+    "id": "C-014",
+    "timestamp": "2026-12-11T12:39:00-06:00",
+    "client": "Premios y Regalos Nica",
+    "message": "URGENTE!! FELICIDADES has ganado un premio de 50,000 cordobas, envia tu numero de cedula y telefono para reclamarlo hoy mismo. No pierdas esta oportunidad",
+    "expected_priority": "spam"
+  },
+  {
+    "id": "C-015",
+    "timestamp": "2026-12-11T12:42:00-06:00",
+    "client": "Inversiones Fácil 24/7",
+    "message": "Gana dinero desde tu celular sin trabajar, inversion garantizada con ganancias del 500%. Escribinos por WhatsApp para recibir tu premio",
+    "expected_priority": "spam"
+  }
+]
