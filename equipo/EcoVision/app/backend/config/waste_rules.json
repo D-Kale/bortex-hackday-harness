@@ -1,0 +1,646 @@
+{
+  "schema_version": "1.3.1",
+  "station_defaults": {
+    "station_name": "EcoVision Estación Central",
+    "locale": "es-MX",
+    "confidence_min": 0.60,
+    "stabilization_seconds": 0.65,
+    "dedup_cooldown_seconds": 2.0,
+    "bin_alert_threshold_pct": 80.0,
+    "qr_token_ttl_minutes": 1440,
+    "max_simultaneous_objects": 4,
+    "default_scan_mode": "single"
+  },
+  "vision_precision": {
+    "stage1_internal_conf": 0.34,
+    "stage1_iou_threshold": 0.45,
+    "min_bbox_area_ratio": 0.015,
+    "max_bbox_area_ratio": 0.92,
+    "stage2_override_min_conf": 0.85,
+    "stage1_weak_max_conf": 0.50,
+    "stage2_cache_ttl_ms": 350,
+    "min_stable_frames": 4,
+    "post_confirm_hold_seconds": 1.8,
+    "processed_zone_clear_seconds": 0.70,
+    "bbox_ema_alpha": 0.45,
+    "skin_rejection_max_ratio": 0.62,
+    "roi_enabled": true,
+    "roi_box": [0.16, 0.12, 0.84, 0.88],
+    "stage2_ignore_classes": ["clothes", "shoes"],
+    "stage2_ignore_prob_threshold": 0.45,
+    "reject_bottom_torso_width_ratio": 0.80,
+    "face_rejection_enabled": true
+  },
+  "methodology_notes": {
+    "disclaimer_es": "Los pesos (g), volúmenes (ml), gramos de CO₂ evitados, litros de agua y valor circular (MXN) son estimaciones configurables basadas en factores públicos de referencia (EPA WARM y precios promedio de recuperación) para fines analíticos ESG.",
+    "co2_basis": "Factores aproximados EPA WARM (120 g CO₂/km auto, 8.22 g CO₂/carga smartphone) y promedios municipales de reciclaje por unidad típica.",
+    "last_reviewed": "2026-12-10"
+  },
+  "impact_equivalences": {
+    "co2_g_per_car_km": 120.0,
+    "co2_g_per_phone_charge": 8.22,
+    "baseline_fixed_rounds_per_day": 6,
+    "water_liters_per_kg": {
+      "plastic_pet": 17.0,
+      "metal_cans": 40.0,
+      "paper_cardboard": 26.0,
+      "organic": 5.0,
+      "non_recyclable": 0.0
+    },
+    "circular_value_mxn_per_kg": {
+      "plastic_pet": 8.5,
+      "metal_cans": 24.0,
+      "paper_cardboard": 3.2,
+      "organic": 1.2,
+      "non_recyclable": 0.0
+    }
+  },
+  "categories": [
+    {
+      "id": "plastic_pet",
+      "yolo_class_id": 0,
+      "display_name": "Plástico PET",
+      "bin_name": "Contenedor Azul — Plástico PET",
+      "short_label": "PLÁSTICO",
+      "is_recyclable": true,
+      "accessibility": {
+        "color_hex": "#1D4ED8",
+        "color_bg_soft_hex": "#DBEAFE",
+        "text_on_color_hex": "#FFFFFF",
+        "shape": "circle",
+        "shape_label_es": "Círculo"
+      },
+      "metrics": {
+        "estimated_weight_g": 28.0,
+        "estimated_volume_ml": 500.0,
+        "co2_saved_g": 45.0,
+        "eco_points": 15,
+        "bin_max_items": 60,
+        "bin_max_volume_ml": 30000.0
+      },
+      "voice_instruction_es": "Plástico PET. Deposítalo en el contenedor azul con símbolo de círculo.",
+      "micro_tips_es": [
+        "Vacía el líquido y aplasta la botella para ahorrar espacio.",
+        "Retira o ajusta la tapa antes de depositar para mejorar el compactado.",
+        "Botellas limpias y secas aumentan el valor del material recuperado."
+      ],
+      "contamination_warning_es": "Si contiene líquido abundante o aceite, vacíalo antes de reciclar."
+    },
+    {
+      "id": "metal_cans",
+      "yolo_class_id": 1,
+      "display_name": "Metales y Latas",
+      "bin_name": "Contenedor Amarillo — Metales y Latas",
+      "short_label": "METALES",
+      "is_recyclable": true,
+      "accessibility": {
+        "color_hex": "#FACC15",
+        "color_bg_soft_hex": "#FEF9C3",
+        "text_on_color_hex": "#111827",
+        "shape": "triangle",
+        "shape_label_es": "Triángulo"
+      },
+      "metrics": {
+        "estimated_weight_g": 15.0,
+        "estimated_volume_ml": 355.0,
+        "co2_saved_g": 130.0,
+        "eco_points": 20,
+        "bin_max_items": 80,
+        "bin_max_volume_ml": 28000.0
+      },
+      "voice_instruction_es": "Lata o metal. Deposítalo en el contenedor amarillo con símbolo de triángulo.",
+      "micro_tips_es": [
+        "El aluminio es 100% reciclable infinitas veces y ahorra hasta 95% de energía.",
+        "Escurre los restos de bebida y comprime la lata si es seguro hacerlo.",
+        "Evita introducir servilletas o basura dentro de la lata."
+      ],
+      "contamination_warning_es": "No introduzcas colillas ni servilletas dentro de las latas."
+    },
+    {
+      "id": "paper_cardboard",
+      "yolo_class_id": 2,
+      "display_name": "Papel y Cartón",
+      "bin_name": "Contenedor Celeste — Papel y Cartón",
+      "short_label": "PAPEL",
+      "is_recyclable": true,
+      "accessibility": {
+        "color_hex": "#38BDF8",
+        "color_bg_soft_hex": "#E0F2FE",
+        "text_on_color_hex": "#0C4A6E",
+        "shape": "square",
+        "shape_label_es": "Cuadrado"
+      },
+      "metrics": {
+        "estimated_weight_g": 40.0,
+        "estimated_volume_ml": 450.0,
+        "co2_saved_g": 38.0,
+        "eco_points": 12,
+        "bin_max_items": 65,
+        "bin_max_volume_ml": 30000.0
+      },
+      "voice_instruction_es": "Papel o cartón. Deposítalo en el contenedor celeste con símbolo de cuadrado.",
+      "micro_tips_es": [
+        "Dobla o aplana las cajas de cartón para evitar llenar el contenedor rápido.",
+        "Si tiene grasa, salsa o humedad, va en el contenedor gris de no reciclables.",
+        "Mantén el papel seco para preservar la calidad de las fibras."
+      ],
+      "contamination_warning_es": "Si el papel o cartón tiene grasa o restos de comida, colócalo en No Reciclable."
+    },
+    {
+      "id": "organic",
+      "yolo_class_id": 3,
+      "display_name": "Orgánico",
+      "bin_name": "Contenedor Verde — Orgánico",
+      "short_label": "ORGÁNICO",
+      "is_recyclable": true,
+      "accessibility": {
+        "color_hex": "#15803D",
+        "color_bg_soft_hex": "#DCFCE7",
+        "text_on_color_hex": "#FFFFFF",
+        "shape": "hexagon",
+        "shape_label_es": "Hexágono"
+      },
+      "metrics": {
+        "estimated_weight_g": 95.0,
+        "estimated_volume_ml": 250.0,
+        "co2_saved_g": 28.0,
+        "eco_points": 10,
+        "bin_max_items": 90,
+        "bin_max_volume_ml": 22500.0
+      },
+      "voice_instruction_es": "Residuo orgánico. Deposítalo en el contenedor verde con símbolo de hexágono.",
+      "micro_tips_es": [
+        "Separa restos de fruta y comida para compostaje y evita gas metano en rellenos.",
+        "Retira etiquetas plásticas o ligas antes de depositar.",
+        "Nunca mezcles bolsas plásticas comunes en el contenedor orgánico."
+      ],
+      "contamination_warning_es": "Retira envolturas plásticas o cubiertos desechables antes de depositar."
+    },
+    {
+      "id": "non_recyclable",
+      "yolo_class_id": 4,
+      "display_name": "No Reciclable",
+      "bin_name": "Contenedor Gris — No Reciclable",
+      "short_label": "NO RECICLABLE",
+      "is_recyclable": false,
+      "accessibility": {
+        "color_hex": "#374151",
+        "color_bg_soft_hex": "#F3F4F6",
+        "text_on_color_hex": "#FFFFFF",
+        "shape": "diamond",
+        "shape_label_es": "Rombo"
+      },
+      "metrics": {
+        "estimated_weight_g": 30.0,
+        "estimated_volume_ml": 300.0,
+        "co2_saved_g": 0.0,
+        "eco_points": 5,
+        "bin_max_items": 75,
+        "bin_max_volume_ml": 25000.0
+      },
+      "voice_instruction_es": "No reciclable. Deposítalo en el contenedor gris con símbolo de rombo para proteger los demás contenedores.",
+      "micro_tips_es": [
+        "Gracias por separar: así evitas contaminar un lote completo de reciclables.",
+        "Servilletas usadas, unicel y empaques metalizados sucios van siempre aquí.",
+        "Ante la duda, depositar aquí protege la pureza del reciclaje."
+      ],
+      "contamination_warning_es": "Este residuo ha sido interceptado para evitar contaminación cruzada."
+    }
+  ],
+  "model_class_mappings": {
+    "waste_yolo11_3c": {
+      "organic": "organic",
+      "recyclable": "recyclable",
+      "residual": "residual"
+    },
+    "ecovision_custom_5c": {
+      "0": "plastic_pet",
+      "1": "metal_cans",
+      "2": "paper_cardboard",
+      "3": "organic",
+      "4": "non_recyclable"
+    },
+    "coco_fallback": {
+      "bottle": "plastic_pet",
+      "cup": "non_recyclable",
+      "wine glass": "non_recyclable",
+      "fork": "non_recyclable",
+      "knife": "non_recyclable",
+      "spoon": "non_recyclable",
+      "bowl": "non_recyclable",
+      "banana": "organic",
+      "apple": "organic",
+      "sandwich": "organic",
+      "orange": "organic",
+      "broccoli": "organic",
+      "carrot": "organic",
+      "donut": "organic",
+      "cake": "organic",
+      "book": "paper_cardboard"
+    },
+    "open_vocab_waste": {
+      "prompts": {
+        "plastic bottle": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Botella de plástico PET",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "water bottle": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Botella de agua PET",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "soda bottle": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Botella de refresco PET",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "clear plastic container": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Envase plástico rígido",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "plastic jug": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Galón / Envase plástico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "plastic cup": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Vaso de plástico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "plastic bottle cap": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Tapa de plástico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "plastic packaging": {
+          "category_id": "plastic_pet",
+          "item_label_es": "Empaque plástico",
+          "protect_contaminant": false,
+          "is_generic": true
+        },
+        "aluminum soda can": {
+          "category_id": "metal_cans",
+          "item_label_es": "Lata de aluminio",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "beverage can": {
+          "category_id": "metal_cans",
+          "item_label_es": "Lata de bebida",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "tin can": {
+          "category_id": "metal_cans",
+          "item_label_es": "Lata de conserva",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "metal can": {
+          "category_id": "metal_cans",
+          "item_label_es": "Lata metálica",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "aluminum foil": {
+          "category_id": "metal_cans",
+          "item_label_es": "Papel aluminio",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "metal container": {
+          "category_id": "metal_cans",
+          "item_label_es": "Envase metálico",
+          "protect_contaminant": false,
+          "is_generic": true
+        },
+        "metal bottle cap": {
+          "category_id": "metal_cans",
+          "item_label_es": "Corcholata / Tapa metálica",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "cardboard box": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Caja de cartón",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "corrugated cardboard": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Cartón corrugado",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "paper sheet": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Hoja de papel",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "crumpled paper": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Papel arrugado",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "newspaper": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Periódico / Revista",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "paper bag": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Bolsa de papel",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "notebook": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Cuaderno / Papel",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "milk carton": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Envase de cartón / Tetra Pak",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "cardboard cup": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Vaso de cartón",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "cardboard tube": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Tubo de cartón",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "cardboard packaging": {
+          "category_id": "paper_cardboard",
+          "item_label_es": "Empaque de cartón",
+          "protect_contaminant": false,
+          "is_generic": true
+        },
+        "banana": {
+          "category_id": "organic",
+          "item_label_es": "Plátano / Resto orgánico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "banana peel": {
+          "category_id": "organic",
+          "item_label_es": "Cáscara de plátano",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "apple": {
+          "category_id": "organic",
+          "item_label_es": "Manzana / Resto orgánico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "orange": {
+          "category_id": "organic",
+          "item_label_es": "Naranja / Cítrico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "orange peel": {
+          "category_id": "organic",
+          "item_label_es": "Cáscara de cítrico",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "fruit": {
+          "category_id": "organic",
+          "item_label_es": "Resto de fruta",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "vegetable": {
+          "category_id": "organic",
+          "item_label_es": "Resto vegetal",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "food scraps": {
+          "category_id": "organic",
+          "item_label_es": "Restos de comida",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "sandwich": {
+          "category_id": "organic",
+          "item_label_es": "Resto de alimento",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "bread": {
+          "category_id": "organic",
+          "item_label_es": "Resto de pan",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "leaf": {
+          "category_id": "organic",
+          "item_label_es": "Hoja / Materia orgánica",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "used napkin": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Servilleta usada",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "paper tissue": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Pañuelo desechable",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "snack bag": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Empaque de botana metalizado",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "candy wrapper": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Envoltura de dulce / botana",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "plastic wrapper": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Envoltura plástica flexible",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "styrofoam cup": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Vaso de unicel",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "styrofoam container": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Contenedor de unicel",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "plastic bag": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Bolsa plástica flexible",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "disposable coffee cup": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Vaso desechable contaminado",
+          "protect_contaminant": false,
+          "is_generic": false
+        },
+        "plastic straw": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Popote / Pajilla plástica",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "plastic cutlery": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Cubierto desechable",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "glass bottle": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Botella de vidrio (separar)",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "battery": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Batería / Pila (residuo especial)",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "face mask": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Cubrebocas desechable",
+          "protect_contaminant": true,
+          "is_generic": false
+        },
+        "trash": {
+          "category_id": "non_recyclable",
+          "item_label_es": "Residuo no reciclable",
+          "protect_contaminant": false,
+          "is_generic": true
+        }
+      },
+      "ignore_classes": [
+        "person",
+        "human face",
+        "human hand",
+        "arm",
+        "shirt",
+        "eyeglasses",
+        "chair",
+        "table",
+        "desk",
+        "wall",
+        "laptop",
+        "computer keyboard",
+        "computer monitor",
+        "smartphone",
+        "cell phone",
+        "headphones",
+        "backpack",
+        "wristwatch",
+        "pen",
+        "computer mouse"
+      ]
+    },
+    "stage2_material_classifier": {
+      "battery": {
+        "category_id": "non_recyclable",
+        "item_label_es": "Batería / Pila (residuo especial)"
+      },
+      "biological": {
+        "category_id": "organic",
+        "item_label_es": "Residuo orgánico / alimento"
+      },
+      "cardboard": {
+        "category_id": "paper_cardboard",
+        "item_label_es": "Caja o empaque de cartón"
+      },
+      "clothes": {
+        "category_id": "non_recyclable",
+        "item_label_es": "Textil / Ropa (no reciclable)"
+      },
+      "glass": {
+        "category_id": "non_recyclable",
+        "item_label_es": "Vidrio (separar fuera de PET)"
+      },
+      "metal": {
+        "category_id": "metal_cans",
+        "item_label_es": "Lata o envase metálico"
+      },
+      "paper": {
+        "category_id": "paper_cardboard",
+        "item_label_es": "Papel reciclable"
+      },
+      "plastic": {
+        "category_id": "plastic_pet",
+        "item_label_es": "Botella o envase plástico"
+      },
+      "shoes": {
+        "category_id": "non_recyclable",
+        "item_label_es": "Calzado (no reciclable)"
+      },
+      "trash": {
+        "category_id": "non_recyclable",
+        "item_label_es": "Residuo no reciclable"
+      }
+    },
+    "item_labels_es": {
+      "bottle": "Botella de plástico PET",
+      "cup": "Vaso desechable",
+      "wine glass": "Copa / Vidrio (separar)",
+      "fork": "Cubierto desechable",
+      "knife": "Cubierto desechable",
+      "spoon": "Cubierto desechable",
+      "bowl": "Contenedor desechable",
+      "banana": "Plátano / Resto orgánico",
+      "apple": "Manzana / Resto orgánico",
+      "sandwich": "Resto de alimento",
+      "orange": "Naranja / Resto orgánico",
+      "broccoli": "Resto vegetal",
+      "carrot": "Resto vegetal",
+      "donut": "Resto de pan / Alimento",
+      "cake": "Resto de alimento",
+      "book": "Papel / Cuaderno",
+      "plastic_pet_mock": "Botella de plástico PET",
+      "metal_can_mock": "Lata de aluminio",
+      "soiled_napkin_mock": "Servilleta usada",
+      "ambiguous_cup_mock": "Vaso desechable dudoso",
+      "apple_core_mock": "Manzana / Resto orgánico",
+      "cardboard_box_mock": "Caja de cartón"
+    }
+  }
+}

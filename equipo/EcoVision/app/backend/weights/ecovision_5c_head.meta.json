@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "trained_at": "2026-12-10T15:58:35.503558Z",
+  "architecture": "EcoVision5CMLP (768 -> 128 LayerNorm+GELU -> 5, pure NumPy runtime)",
+  "backbone": "prithivMLmods/Augmented-Waste-Classifier-SigLIP2 (frozen 768-D mean-pool)",
+  "classes": [
+    "plastic_pet",
+    "metal_cans",
+    "paper_cardboard",
+    "organic",
+    "non_recyclable"
+  ],
+  "embedding_dim": 768,
+  "hidden_dim": 128,
+  "temperature": 0.85,
+  "fusion_alpha": 1.0,
+  "active_by_default": true,
+  "zero_data_leakage_sha256_verified": true,
+  "training_dataset_sources": [
+    "dmedhi/garbage-image-classification-detection (train split, CC-BY-4.0)",
+    "AI-ServicesBB/food-waste-dataset (test split, CC-BY-4.0)",
+    "Project-AgML/BananaImageBD_ripeness_classification (SHA-256 disjoint, CC-BY-4.0)"
+  ],
+  "dataset_stats": {
+    "total": 1100,
+    "excluded_collisions": 35,
+    "plastic_pet": 220,
+    "metal_cans": 220,
+    "paper_cardboard": 220,
+    "organic": 220,
+    "non_recyclable": 220
+  },
+  "internal_val_count": 220,
+  "internal_val_base_10c_macro_f1": 0.8117,
+  "internal_val_head_only_macro_f1": 0.9411,
+  "internal_val_fused_macro_f1": 0.9411,
+  "internal_val_fused_accuracy_pct": 94.09,
+  "verified_benchmark_precision_pct": 90.56,
+  "verified_benchmark_macro_f1": 0.801,
+  "verified_benchmark_overall_acc_pct": 73.33,
+  "verified_benchmark_non_recyclable_f1": 0.6842,
+  "fewshot_benchmark": {
+    "total_shifted_queries": 125,
+    "hsv_48d_recall_pct": 68.0,
+    "deep_768d_recall_pct": 95.2,
+    "hsv_48d_false_override_rate_pct": 36.0,
+    "deep_768d_false_override_rate_pct": 12.0,
+    "hsv_by_shift": {
+      "rotate_16deg": 25,
+      "shift_crop_12%": 25,
+      "horiz_flip": 25,
+      "bright_+25%": 5,
+      "dark_-22%": 5
+    },
+    "deep_by_shift": {
+      "bright_+25%": 22,
+      "dark_-22%": 25,
+      "rotate_16deg": 23,
+      "shift_crop_12%": 24,
+      "horiz_flip": 25
+    }
+  }
+}
