@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0 C 18 -22 52 -26 78 -4 C 54 18 20 22 0 0 Z" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.34" stroke-width="1.2"/>
+      <path d="M0 0 L 66 -4" fill="none" stroke="#34d399" stroke-opacity="0.28" stroke-width="1"/>
+    </g>
+    <g id="sprig">
+      <path d="M0 0 C 10 -30 12 -62 4 -96" fill="none" stroke="#34d399" stroke-opacity="0.28" stroke-width="1.2"/>
+      <use href="#leaf" transform="translate(5 -26) rotate(-38) scale(.55)"/>
+      <use href="#leaf" transform="translate(9 -50) rotate(32) scale(.5)"/>
+      <use href="#leaf" transform="translate(8 -72) rotate(-30) scale(.42)"/>
+    </g>
+  </defs>
+  <use href="#leaf" transform="translate(40 60) rotate(-25)"/>
+  <use href="#leaf" transform="translate(210 40) rotate(35) scale(.8)"/>
+  <use href="#sprig" transform="translate(120 250) rotate(18)"/>
+  <use href="#sprig" transform="translate(280 230) rotate(-24) scale(.8)"/>
+  <use href="#leaf" transform="translate(30 210) rotate(55) scale(.7)"/>
+  <circle cx="170" cy="140" r="3" fill="#34d399" fill-opacity="0.22"/>
+  <circle cx="260" cy="120" r="2" fill="#34d399" fill-opacity="0.22"/>
+  <circle cx="70" cy="140" r="2.5" fill="#34d399" fill-opacity="0.22"/>
+</svg>

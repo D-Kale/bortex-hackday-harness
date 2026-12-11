@@ -1,0 +1,12 @@
+{
+  "source_repo": "khanhromvn/waste-detection-yolo11",
+  "source_file": "waste_detection_yolo11m.pt",
+  "architecture": "YOLO11m Waste Localizer (organic / recyclable / residual)",
+  "license": "MIT",
+  "imgsz": 256,
+  "names": {
+    "0": "organic",
+    "1": "recyclable",
+    "2": "residual"
+  }
+}
