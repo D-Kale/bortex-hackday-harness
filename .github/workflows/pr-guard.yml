@@ -1,0 +1,17 @@
+name: pr-guard
+
+on:
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  harness-frozen:
+    name: Agent norms unchanged · only equipo/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guard
+        run: python3 cli-tools/pr-guard.py --base "origin/${{ github.base_ref }}"

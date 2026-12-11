@@ -1,0 +1,92 @@
+[
+  {
+    "id": "T-0001",
+    "timestamp": "2026-03-14T08:22:00-06:00",
+    "client": "Doña Marta López — Barrio Martha Quezada, Managua",
+    "message": "URGENTE: se incendió el transformador frente a la casa, hay cables en el suelo y olor a quemado.",
+    "expected_priority": "critical",
+    "category": "outage",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0002",
+    "timestamp": "2026-03-14T08:29:17-06:00",
+    "client": "Cooperativa El Porvenir — León",
+    "message": "Sin agua potable desde el martes, tanque comunitario vacío.",
+    "expected_priority": "high",
+    "category": "outage",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0003",
+    "timestamp": "2026-03-14T08:36:35-06:00",
+    "client": "Pulpería San Judas — Ciudad Sandino",
+    "message": "Pagué en el agente y el sistema sigue marcando factura vencida.",
+    "expected_priority": "high",
+    "category": "payment",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0004",
+    "timestamp": "2026-03-14T08:43:49-06:00",
+    "client": "Clínica Concepción Palacios — Managua",
+    "message": "Consulta: cómo reporto un medidor que gira con el servicio cortado.",
+    "expected_priority": "medium",
+    "category": "inquiry",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0005",
+    "timestamp": "2026-03-14T08:50:05-06:00",
+    "client": "Taller Los Pipitos — Masaya",
+    "message": "Buenos días, ¿tienen oficina en León los sábados?",
+    "expected_priority": "low",
+    "category": "inquiry",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0006",
+    "timestamp": "2026-03-14T08:57:31-06:00",
+    "client": "Residencial Las Colinas — Managua",
+    "message": "Invierta en cripto con retorno 400% esta semana, grupo VIP Nicaragua.",
+    "expected_priority": "spam",
+    "category": "spam",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0007",
+    "timestamp": "2026-03-14T09:04:42-06:00",
+    "client": "Mercado de Oriental — Managua",
+    "message": "Corte de agua y luz al mismo tiempo en el centro de salud; no podemos esterilizar.",
+    "expected_priority": "critical",
+    "category": "outage",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0008",
+    "timestamp": "2026-03-14T09:11:00-06:00",
+    "client": "Cyber Café UCA — Managua",
+    "message": "Fluctuaciones de voltaje dañaron el refrigerador de vacunas.",
+    "expected_priority": "high",
+    "category": "outage",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0009",
+    "timestamp": "2026-03-14T09:18:19-06:00",
+    "client": "Finca El Cortez — Granada",
+    "message": "Me cobraron doble el recibo de ENACAL del mes de noviembre y el saldo quedó en mora.",
+    "expected_priority": "high",
+    "category": "payment",
+    "is_duplicate": false
+  },
+  {
+    "id": "T-0010",
+    "timestamp": "2026-03-14T09:25:42-06:00",
+    "client": "Colegio Calasanz — Managua",
+    "message": "Quiero saber el detalle de mi última factura, el monto subió sin aviso.",
+    "expected_priority": "medium",
+    "category": "inquiry",
+    "is_duplicate": false
+  }
+]

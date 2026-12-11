@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.bortex-setup.json
+.DS_Store
+docker-compose.yml
+.opencode/skills/
+.opencode/mcp.json
+*.log
+.idea/
+.vscode/
+.atl/

@@ -1,0 +1,42 @@
+# Reto 02 — slim Python 3.11 worker + optional MQTT broker.
+# Default: vision/robotics process only (lowest RAM).
+# Optional decouple (extra RAM / extra failure domain):
+#   docker compose --profile mqtt up -d
+
+services:
+  vision:
+    build:
+      context: .
+      dockerfile: infrastructure/reto2/Dockerfile
+    container_name: bortex-vision
+    working_dir: /app
+    environment:
+      - TZ=America/Managua
+      - PYTHONUNBUFFERED=1
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+    volumes:
+      - ./equipo/app:/app
+    # Linux camera passthrough (host-side serial is often easier outside Docker):
+    # devices:
+    #   - /dev/video0:/dev/video0
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    container_name: bortex-mosquitto
+    profiles: ["mqtt"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./infrastructure/reto2/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.25
+    restart: unless-stopped
+
+# Host-side serial to an MCU is usually easier *outside* Docker
+# (permissions + USB passthrough). Use cli-tools/cam-check.py on the laptop.

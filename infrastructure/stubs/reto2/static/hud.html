@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BorTex HUD</title>
+  <style>
+    :root {
+      --bg: #0B0914;
+      --surface: #12101C;
+      --border: #2A2438;
+      --text: #F5F3FF;
+      --muted: #A39CB8;
+      --purple: #A855F7;
+      --cyan: #22D3EE;
+      --danger: #FB7185;
+      --warn: #FBBF24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: radial-gradient(1200px 500px at 100% -10%, #3b0764 0%, var(--bg) 45%);
+      color: var(--text);
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.04em; }
+    h1 span { color: var(--purple); }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      padding: 20px;
+    }
+    .stage, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 280px;
+      padding: 16px;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #1f1630;
+      color: var(--cyan);
+      border: 1px solid var(--purple);
+    }
+    .badge.stop { color: var(--danger); border-color: var(--danger); }
+    dl { margin: 0; }
+    dt { color: var(--muted); font-size: 0.75rem; margin-top: 12px; }
+    dd { margin: 4px 0 0; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hackday <span>BorTex</span> 2026</h1>
+    <p class="meta">Reto 02 · HUD · UAM</p>
+  </header>
+  <main>
+    <section class="stage">Cámara / último frame — conectar el pipeline del equipo</section>
+    <aside class="panel">
+      <span class="badge stop">SAFE-STOP</span>
+      <dl>
+        <dt>Clase</dt><dd>—</dd>
+        <dt>Debounce</dt><dd>0/N</dd>
+        <dt>Serial</dt><dd>NO-SERIAL</dd>
+        <dt>MQTT</dt><dd>off</dd>
+      </dl>
+    </aside>
+  </main>
+</body>
+</html>
